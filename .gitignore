@@ -1,0 +1,11 @@
+.env
+
+worker/target/
+node_modules/
+__pycache__/
+.DS_Store
+
+worker/target/
+node_modules/
+__pycache__/
+.DS_Store

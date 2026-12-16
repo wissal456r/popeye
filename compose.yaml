@@ -1,0 +1,51 @@
+services:
+  poll:
+    build: ./poll
+    ports:
+      - "8080:80"
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:8-alpine
+
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: votes
+      POSTGRES_USER: popeye
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - postgres-data:/var/lib/postgresql
+
+  worker:
+    build: ./worker
+    environment:
+      REDIS_HOST: redis
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: votes
+      POSTGRES_USER: popeye
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - redis
+      - postgres
+
+  result:
+    build: ./result
+    ports:
+      - "8081:80"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: votes
+      POSTGRES_USER: popeye
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      - postgres
+
+volumes:
+  postgres-data:
