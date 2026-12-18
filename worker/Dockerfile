@@ -13,6 +13,8 @@ WORKDIR /app
 
 COPY --from=build /app/target/worker-jar-with-dependencies.jar worker.jar
 
+RUN useradd --create-home appuser
+USER appuser
 EXPOSE 80
 
 CMD ["java", "-jar", "worker.jar"]
